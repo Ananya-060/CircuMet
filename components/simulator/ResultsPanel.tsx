@@ -257,29 +257,29 @@ export default function ResultsPanel({ results, state, onDownload }: ResultsPane
                     </div>
                 </div>
 
-                {pieData && (
+                {circularityBreakdown && (
                     <div className={styles.inputCard} style={{ padding: '20px' }}>
                         <div className="flex items-center gap-3 mb-4">
                             <Leaf size={18} className="text-green-600" />
                             <h4 className="font-bold text-green-900">Circularity Score Breakdown</h4>
                         </div>
                         <div className="h-[250px]">
-                            <Pie data={pieData} options={pieOptions} />
+                            <Pie data={pieData!} options={pieOptions} />
                         </div>
                         <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
                             <div style={{ padding: '12px', background: 'rgba(82, 183, 136, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(82, 183, 136, 0.2)' }}>
                                 <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Recycled Content</div>
-                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#52b788' }}>{circularityBreakdown?.recycledScore}</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#52b788' }}>{circularityBreakdown.recycledScore}</div>
                                 <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
                             </div>
                             <div style={{ padding: '12px', background: 'rgba(221, 161, 94, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(221, 161, 94, 0.2)' }}>
                                 <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Transport Method</div>
-                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#dda15e' }}>{circularityBreakdown?.transportScore}</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#dda15e' }}>{circularityBreakdown.transportScore}</div>
                                 <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
                             </div>
                             <div style={{ padding: '12px', background: 'rgba(181, 161, 197, 0.08)', borderRadius: '8px', textAlign: 'center', border: '1px solid rgba(181, 161, 197, 0.2)' }}>
                                 <div style={{ fontSize: '0.8rem', color: '#7a9680', fontWeight: '600', marginBottom: '4px' }}>Energy Source</div>
-                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#b5a1c5' }}>{circularityBreakdown?.energyScore}</div>
+                                <div style={{ fontSize: '1.4rem', fontWeight: '800', color: '#b5a1c5' }}>{circularityBreakdown.energyScore}</div>
                                 <div style={{ fontSize: '0.75rem', color: '#7a9680', marginTop: '4px' }}>points</div>
                             </div>
                         </div>

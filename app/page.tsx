@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Leaf, ArrowRight, BarChart3, DatabaseZap, Globe2, ScanFace, TrendingDown, Target, Zap, ShieldCheck, Clock, RefreshCw } from 'lucide-react';
 import MetricCard from '@/components/ui/MetricCard';
 // 1. IMPORT YOUR CHATBOT HERE
-import ChatWindow from '@/components/chatbot/ChatWindow';
+// import ChatWindow from '@/components/chatbot/ChatWindow'; (Moved to layout.tsx)
 
 const fadeIn = {
   initial: { opacity: 0, y: 16 },
@@ -176,7 +176,7 @@ export default function Home() {
       </section>
 
       {/* 2. PLACE YOUR CHATBOT HERE AT THE VERY END */}
-      <ChatWindow />
+      {/* <ChatWindow /> (Moved to layout.tsx) */}
 
     </div>
   );
