@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Hexagon, Zap, Shield, Sparkles, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Hexagon, Zap, Shield, Sparkles, AlertCircle, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
+import { useUser } from '@clerk/nextjs';
+import { supabase } from '@/lib/supabase';
 
 import type { MetalType, EnergySource, MetalBatch } from '@/lib/types';
 import { aiFillBatch } from '@/lib/ai-fill';
@@ -28,6 +30,9 @@ const ENERGY_SOURCES: { id: EnergySource; label: string }[] = [
 
 export default function CalculatorPage() {
     const router = useRouter();
+    const { user } = useUser();
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [metalType, setMetalType] = useState<MetalType | null>(null);
     const [batch, setBatch] = useState<Partial<MetalBatch>>({});
@@ -50,14 +55,40 @@ export default function CalculatorPage() {
 
     const isAiFilled = (field: keyof MetalBatch) => aiFilledFields.includes(field);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!metalType || !batch.productionVolumeTonnes) return;
+        if (!metalType || !batch.productionVolumeTonnes || !user) return;
 
-        // We know batch is fully populated by aiFillBatch initially
-        const result = runAssessment(batch as MetalBatch);
-        localStorage.setItem('circumet_latest_result', JSON.stringify(result));
-        router.push('/dashboard');
+        setIsSubmitting(true);
+        try {
+            const result = runAssessment(batch as MetalBatch);
+            
+            // 1. Save to Supabase
+            const { error } = await supabase
+                .from('assessments')
+                .insert([{
+                    user_id: user.id,
+                    batch_id: result.batchId,
+                    metal_type: result.input.metalType,
+                    carbon_score: result.carbonScore,
+                    circularity_score: result.circularityScore,
+                    grade: result.grade,
+                    input_data: result.input,
+                    timestamp: result.timestamp
+                }]);
+
+            if (error) throw error;
+
+            // 2. Keep localStorage as a backup
+            localStorage.setItem('circumet_latest_result', JSON.stringify(result));
+            
+            router.push('/dashboard');
+        } catch (err) {
+            console.error('Error saving assessment:', err);
+            alert('Failed to save assessment. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // Helper for rendering input wrapper with AI badge
@@ -256,9 +287,17 @@ export default function CalculatorPage() {
                             <div className="pt-4 text-center">
                                 <button
                                     type="submit"
-                                    className="w-full md:w-auto bg-green-forest text-text-inverse px-10 py-4 rounded-full font-medium text-lg hover:bg-green-deep hover:shadow-lg hover:-translate-y-1 transition-all"
+                                    disabled={isSubmitting}
+                                    className="w-full md:w-auto bg-green-forest text-text-inverse px-10 py-4 rounded-full font-medium text-lg hover:bg-green-deep hover:shadow-lg hover:-translate-y-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                 >
-                                    Calculate Carbon + Circularity Scores →
+                                    {isSubmitting ? (
+                                        <>
+                                            <Loader2 className="animate-spin" size={20} />
+                                            Saving Assessment...
+                                        </>
+                                    ) : (
+                                        'Calculate Carbon + Circularity Scores →'
+                                    )}
                                 </button>
                                 <div className="text-xs text-text-muted mt-3">
                                     &lt; 1 second · Powered by IEA + ecoinvent · No data stored on servers

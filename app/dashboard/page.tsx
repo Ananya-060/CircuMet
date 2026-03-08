@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Leaf, ArrowRight, ClipboardList, Share2, Sparkles } from 'lucide-react';
+import { Leaf, ArrowRight, ClipboardList, Share2, Sparkles, Loader2 } from 'lucide-react';
+import { useUser } from '@clerk/nextjs';
+import { supabase } from '@/lib/supabase';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
 
 import type { AssessmentResult } from '@/lib/types';
@@ -23,19 +25,56 @@ const fadeIn = {
 };
 
 export default function DashboardPage() {
+    const { user } = useUser();
     const [result, setResult] = useState<AssessmentResult | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const saved = localStorage.getItem('circumet_latest_result');
-        if (saved) {
-            setResult(JSON.parse(saved));
-        } else {
-            // Fallback to demo data for showcase
-            setResult(DEMO_RESULT);
-        }
-    }, []);
+        async function fetchLatestResult() {
+            if (!user) return;
+            
+            setIsLoading(true);
+            try {
+                // 1. Try fetching from Supabase first
+                const { data, error } = await supabase
+                    .from('assessments')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('timestamp', { ascending: false })
+                    .limit(1)
+                    .single();
 
-    if (!result) return <div className="min-h-screen pt-32 px-6 flex justify-center"><div className="animate-pulse flex items-center gap-3"><Leaf className="text-green-forest" /> Loading results...</div></div>;
+                if (data && !error) {
+                    setResult({
+                        batchId: data.batch_id,
+                        timestamp: data.timestamp,
+                        input: data.input_data,
+                        carbonScore: data.carbon_score,
+                        circularityScore: data.circularity_score,
+                        carbonVsBenchmarkPercent: 0, // Recalculated below if needed
+                        circularityVsBenchmarkPercent: 0,
+                        grade: data.grade as any
+                    });
+                } else {
+                    // 2. Fallback to localStorage
+                    const saved = localStorage.getItem('circumet_latest_result');
+                    if (saved) {
+                        setResult(JSON.parse(saved));
+                    } else {
+                        setResult(DEMO_RESULT);
+                    }
+                }
+            } catch (err) {
+                console.error('Error fetching from Supabase:', err);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        fetchLatestResult();
+    }, [user]);
+
+    if (isLoading || !result) return <div className="min-h-screen pt-32 px-6 flex justify-center"><div className="flex items-center gap-3"><Loader2 className="text-green-forest animate-spin" /> Loading results...</div></div>;
 
     const b = (benchmarks as any)[result.input.metalType];
 
