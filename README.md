@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Circumet
 An AI-powered Life Cycle Assessment (LCA) platform for the metals industry. Instantly scores Carbon Footprint & Circularity for production batches, checks EU CBAM & ESG compliance, and generates Digital Material Passports.
 
@@ -78,3 +79,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 - More granular reporting exports tailored to specific international green regulations.
 - Team collaboration features for sharing LCA results across engineering teams.
 
+=======
+# CircuMet
+An AI-powered Life Cycle Assessment (LCA) platform for the metals industry. Instantly scores Carbon Footprint &amp; Circularity for production batches, checks EU CBAM &amp; ESG compliance, and generates Digital Material Passports.
+>>>>>>> d8d0d2e475b273812ede0e1671e3f4c0f0330f21
